@@ -1,159 +1,174 @@
-
 package com.campusplacement.repository;
 
 import com.campusplacement.model.Student;
-import com.campusplacement.utility.FileManager;
-import com.campusplacement.utility.IdGenerator;
+import com.campusplacement.model.User;
 
+import java.sql.*;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class StudentRepository {
 
-    private ArrayList<Student> students;
-    private FileManager fileManager;
+    private final UserRepository userRepository = new UserRepository();
 
-    private static final String FILE_PATH = "../data/students.txt";
+    public boolean insert(Connection connection, Student student)
+            throws SQLException {
 
-    public StudentRepository() {
-        students = new ArrayList<>();
-        fileManager = new FileManager();
-        loadStudents();
+        String sql = "INSERT INTO students "
+                + "(student_id, branch, semester, cgpa) "
+                + "VALUES (?, ?, ?, ?)";
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setInt(1, student.getUserId());
+            statement.setString(2, student.getBranch());
+            statement.setInt(3, student.getSemester());
+            statement.setDouble(4, student.getCgpa());
+
+            return statement.executeUpdate() > 0;
+        }
     }
 
-    public boolean save(Student student) {
+    public Optional<Student> findById(Connection connection, int studentId)
+            throws SQLException {
 
-        if (student == null) {
-            System.out.println("Invalid student record.");
-            return false;
+        Optional<User> user =
+                userRepository.findById(connection, studentId);
+
+        if (user.isPresent() && user.get() instanceof Student) {
+            return Optional.of((Student) user.get());
         }
 
-        for (Student existingStudent : students) {
-
-            if (existingStudent.getUserId() == student.getUserId()) {
-                System.out.println("Student ID already exists.");
-                return false;
-            }
-
-            if (existingStudent.getEmail().trim()
-                    .equalsIgnoreCase(student.getEmail().trim())) {
-                System.out.println("Student email already exists.");
-                return false;
-            }
-        }
-
-        students.add(student);
-
-        String record = student.getUserId() + "|" +
-                student.getName() + "|" +
-                student.getEmail() + "|" +
-                student.getPassword() + "|" +
-                student.getBranch() + "|" +
-                student.getSemester() + "|" +
-                student.getCgpa();
-
-        fileManager.writeToFile(FILE_PATH, record);
-
-        return true;
+        return Optional.empty();
     }
 
-    public Student findById(int studentId) {
+    public List<Student> findAll(Connection connection)
+            throws SQLException {
 
-        for (Student student : students) {
-            if (student.getUserId() == studentId) {
-                return student;
+        List<Student> students = new ArrayList<>();
+
+        List<User> users = userRepository.findAllByRole(
+                connection, User.ROLE_STUDENT);
+
+        for (User user : users) {
+            if (user instanceof Student) {
+                students.add((Student) user);
             }
         }
 
-        return null;
+        return students;
     }
 
-    public ArrayList<Student> findAll() {
-        return new ArrayList<>(students);
-    }
+    public List<Student> findByBranch(Connection connection, String branch)
+            throws SQLException {
 
-    public boolean delete(int studentId) {
+        List<Student> students = new ArrayList<>();
 
-        boolean removed = students.removeIf(
-                student -> student.getUserId() == studentId);
+        for (Student student : findAll(connection)) {
 
-        if (removed) {
-            rewriteFile();
-        }
-
-        return removed;
-    }
-
-    public int count() {
-        return students.size();
-    }
-
-    private void loadStudents() {
-
-        ArrayList<String> records = fileManager.readFromFile(FILE_PATH);
-        int maxStudentId = 2000;
-
-        for (String record : records) {
-
-            try {
-                String[] data = record.split("\\|");
-
-                if (data.length != 7) {
-                    continue;
-                }
-
-                Student student = new Student(
-                        Integer.parseInt(data[0]),
-                        data[1],
-                        data[2],
-                        data[3],
-                        data[4],
-                        Integer.parseInt(data[5]),
-                        Double.parseDouble(data[6]));
-
-                if (student.getUserId() > maxStudentId) {
-                    maxStudentId = student.getUserId();
-                }
-
-                boolean duplicate = false;
-
-                for (Student existingStudent : students) {
-
-                    if (existingStudent.getUserId() == student.getUserId()
-                            || existingStudent.getEmail().trim()
-                                    .equalsIgnoreCase(student.getEmail().trim())) {
-
-                        duplicate = true;
-                        break;
-                    }
-                }
-
-                if (!duplicate) {
-                    students.add(student);
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Skipping invalid student record.");
+            if (branch.equalsIgnoreCase(student.getBranch())) {
+                students.add(student);
             }
         }
 
-        IdGenerator.setNextStudentId(maxStudentId + 1);
+        return students;
     }
 
-    private void rewriteFile() {
+    public boolean update(Connection connection, Student student)
+            throws SQLException {
 
-        fileManager.clearFile(FILE_PATH);
+        String sql = "UPDATE students "
+                + "SET branch = ?, semester = ?, cgpa = ? "
+                + "WHERE student_id = ?";
 
-        for (Student student : students) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
 
-            String record = student.getUserId() + "|" +
-                    student.getName() + "|" +
-                    student.getEmail() + "|" +
-                    student.getPassword() + "|" +
-                    student.getBranch() + "|" +
-                    student.getSemester() + "|" +
-                    student.getCgpa();
+            statement.setString(1, student.getBranch());
+            statement.setInt(2, student.getSemester());
+            statement.setDouble(3, student.getCgpa());
+            statement.setInt(4, student.getUserId());
 
-            fileManager.writeToFile(FILE_PATH, record);
+            return statement.executeUpdate() > 0;
         }
+    }
+
+    public boolean existsById(Connection connection, int studentId)
+            throws SQLException {
+
+        String sql = "SELECT 1 FROM students WHERE student_id = ?";
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setInt(1, studentId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
+    public int count(Connection connection)
+            throws SQLException {
+
+        String sql = "SELECT COUNT(*) FROM students";
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql);
+
+             ResultSet resultSet = statement.executeQuery()) {
+
+            if (resultSet.next()) {
+                return resultSet.getInt(1);
+            }
+        }
+
+        return 0;
+    }
+
+    public int countByBranch(Connection connection, String branch)
+            throws SQLException {
+
+        String sql = "SELECT COUNT(*) FROM students WHERE branch = ?";
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, branch);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (resultSet.next()) {
+                    return resultSet.getInt(1);
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    public List<Student> findEligibleStudents(Connection connection,
+                                              double minimumCgpa,
+                                              int minimumSemester,
+                                              int maximumSemester)
+            throws SQLException {
+
+        List<Student> eligibleStudents = new ArrayList<>();
+
+        for (Student student : findAll(connection)) {
+
+            if (student.isActive()
+                    && student.getCgpa() >= minimumCgpa
+                    && student.getSemester() >= minimumSemester
+                    && student.getSemester() <= maximumSemester) {
+
+                eligibleStudents.add(student);
+            }
+        }
+
+        return eligibleStudents;
     }
 }

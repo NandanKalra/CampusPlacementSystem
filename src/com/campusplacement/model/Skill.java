@@ -1,18 +1,44 @@
-
 package com.campusplacement.model;
 
 public class Skill {
+
+    public static final String LEVEL_BEGINNER = "BEGINNER";
+    public static final String LEVEL_INTERMEDIATE = "INTERMEDIATE";
+    public static final String LEVEL_ADVANCED = "ADVANCED";
+    public static final String LEVEL_EXPERT = "EXPERT";
+
+    private int skillId;
+    private int studentId;
     private String skillName;
     private String proficiencyLevel;
-    private int yearsOfExperience;
 
-    public Skill() {}
+    public Skill() {
+        this.proficiencyLevel = LEVEL_BEGINNER;
+    }
 
-    public Skill(String skillName, String proficiencyLevel,
-                 int yearsOfExperience) {
+    public Skill(int skillId, int studentId,
+                 String skillName, String proficiencyLevel) {
+
+        this.skillId = skillId;
+        this.studentId = studentId;
         this.skillName = skillName;
         this.proficiencyLevel = proficiencyLevel;
-        this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public int getSkillId() {
+        return skillId;
+    }
+
+    public void setSkillId(int skillId) {
+        this.skillId = skillId;
+    }
+
+    public int getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(int studentId) {
+        this.studentId = studentId;
     }
 
     public String getSkillName() {
@@ -31,16 +57,10 @@ public class Skill {
         this.proficiencyLevel = proficiencyLevel;
     }
 
-    public int getYearsOfExperience() {
-        return yearsOfExperience;
-    }
-
-    public void setYearsOfExperience(int yearsOfExperience) {
-        this.yearsOfExperience = yearsOfExperience;
-    }
-
-    public void displaySkill() {
-        System.out.println(skillName + " | Level: " + proficiencyLevel
-                + " | Experience: " + yearsOfExperience + " years");
+    @Override
+    public String toString() {
+        return "Skill ID: " + skillId
+                + "\nSkill Name: " + skillName
+                + "\nProficiency Level: " + proficiencyLevel;
     }
 }

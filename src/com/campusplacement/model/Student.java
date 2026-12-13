@@ -1,5 +1,7 @@
 package com.campusplacement.model;
 
+import java.time.LocalDateTime;
+
 public class Student extends User {
 
     private String branch;
@@ -7,16 +9,27 @@ public class Student extends User {
     private double cgpa;
 
     public Student() {
+        super();
     }
 
-    public Student(int userId, String name, String email, String password,
+    public Student(int userId, String name, String email,
+                   String password, String contact,
+                   String accountStatus,
+                   LocalDateTime createdAt,
+                   LocalDateTime updatedAt,
                    String branch, int semester, double cgpa) {
 
-        super(userId, name, email, password);
+        super(userId, name, email, password, contact,
+              accountStatus, createdAt, updatedAt);
 
         this.branch = branch;
         this.semester = semester;
         this.cgpa = cgpa;
+    }
+
+    @Override
+    public String getRole() {
+        return ROLE_STUDENT;
     }
 
     public String getBranch() {
@@ -44,13 +57,10 @@ public class Student extends User {
     }
 
     @Override
-    public void displayDashboard() {
-        System.out.println("\n===== STUDENT DASHBOARD =====");
-        System.out.println("Welcome, " + getName());
-        System.out.println("1. View Profile");
-        System.out.println("2. View Available Jobs");
-        System.out.println("3. Apply for Job");
-        System.out.println("4. Track Applications");
-        System.out.println("5. Logout");
+    public String toString() {
+        return super.toString()
+                + "\nBranch: " + branch
+                + "\nSemester: " + semester
+                + "\nCGPA: " + cgpa;
     }
 }
