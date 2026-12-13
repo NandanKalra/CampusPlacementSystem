@@ -1,3 +1,38 @@
-out/
+# Compiled Java files
 *.class
-data/
+out/
+bin/
+build/
+target/
+
+# IDE configuration
+.vscode/
+.idea/
+.settings/
+.project
+.classpath
+*.iml
+
+# Local credentials
+.env
+*.local.properties
+
+# Generated reports and resumes
+exports/
+reports/
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ignore other JAR files, but retain MySQL JDBC driver
+*.jar
+!lib/mysql-connector-j.jar
