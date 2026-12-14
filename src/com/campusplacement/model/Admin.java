@@ -1,35 +1,30 @@
 package com.campusplacement.model;
 
+import java.time.LocalDateTime;
+
 public class Admin extends User {
 
-    private String department;
-
     public Admin() {
+        super();
     }
 
     public Admin(int userId, String name, String email,
-                 String password, String department) {
+                 String password, String contact,
+                 String accountStatus,
+                 LocalDateTime createdAt,
+                 LocalDateTime updatedAt) {
 
-        super(userId, name, email, password);
-        this.department = department;
-    }
-
-    public String getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(String department) {
-        this.department = department;
+        super(userId, name, email, password, contact,
+              accountStatus, createdAt, updatedAt);
     }
 
     @Override
-    public void displayDashboard() {
-        System.out.println("\n===== ADMIN DASHBOARD =====");
-        System.out.println("Welcome, " + getName());
-        System.out.println("1. Manage Students");
-        System.out.println("2. Manage Companies");
-        System.out.println("3. Manage Jobs");
-        System.out.println("4. View Placement Reports");
-        System.out.println("5. Logout");
+    public String getRole() {
+        return ROLE_ADMIN;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString();
     }
 }

@@ -1,21 +1,47 @@
 package com.campusplacement.model;
 
+import java.time.LocalDateTime;
+
 public abstract class User {
+
+    public static final String ROLE_STUDENT = "STUDENT";
+    public static final String ROLE_RECRUITER = "RECRUITER";
+    public static final String ROLE_ADMIN = "ADMIN";
+
+    public static final String STATUS_ACTIVE = "ACTIVE";
+    public static final String STATUS_SUSPENDED = "SUSPENDED";
 
     private int userId;
     private String name;
     private String email;
     private String password;
+    private String contact;
+    private String accountStatus;
 
-    public User() {
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    protected User() {
+        this.accountStatus = STATUS_ACTIVE;
     }
 
-    public User(int userId, String name, String email, String password) {
+    protected User(int userId, String name, String email,
+                   String password, String contact,
+                   String accountStatus,
+                   LocalDateTime createdAt,
+                   LocalDateTime updatedAt) {
+
         this.userId = userId;
         this.name = name;
         this.email = email;
         this.password = password;
+        this.contact = contact;
+        this.accountStatus = accountStatus;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
+
+    public abstract String getRole();
 
     public int getUserId() {
         return userId;
@@ -49,5 +75,49 @@ public abstract class User {
         this.password = password;
     }
 
-    public abstract void displayDashboard();
+    public String getContact() {
+        return contact;
+    }
+
+    public void setContact(String contact) {
+        this.contact = contact;
+    }
+
+    public String getAccountStatus() {
+        return accountStatus;
+    }
+
+    public void setAccountStatus(String accountStatus) {
+        this.accountStatus = accountStatus;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isActive() {
+        return STATUS_ACTIVE.equals(accountStatus);
+    }
+
+    @Override
+    public String toString() {
+        return "User ID: " + userId
+                + "\nName: " + name
+                + "\nEmail: " + email
+                + "\nContact: " + contact
+                + "\nRole: " + getRole()
+                + "\nAccount Status: " + accountStatus;
+    }
 }
