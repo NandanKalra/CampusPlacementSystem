@@ -1,4 +1,3 @@
-
 package com.campusplacement.exceptions;
 
 public class ProjectException extends Exception {
